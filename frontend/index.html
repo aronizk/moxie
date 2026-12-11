@@ -259,6 +259,14 @@
   .plain-panel{ padding:0 0 4px; }
   .detail-row{ padding:11px 0; border-bottom:1px solid var(--line); }
   .panel-divider{ border-top:1px solid var(--line); margin:20px 0 24px; }
+  .pw-wrap{ position:relative; }
+  .pw-wrap input{ padding-right:42px; }
+  .pw-eye{ position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; padding:6px; cursor:pointer; color:var(--ink-soft); line-height:0; border-radius:6px; }
+  .pw-eye:hover{ color:var(--ink); background:#F1ECE1; }
+  .pw-eye svg{ width:20px; height:20px; }
+  .pw-eye .eye-off{ display:none; }
+  .pw-eye.showing .eye-on{ display:none; }
+  .pw-eye.showing .eye-off{ display:inline; }
 </style>
 </head>
 <body>
@@ -602,6 +610,20 @@
     return map[method] ? t(map[method]) : method;
   }
 
+  // Show/hide password eye buttons (works for every .pw-eye, including re-rendered screens)
+  document.addEventListener('click', (ev)=>{
+    const btn = ev.target.closest && ev.target.closest('.pw-eye');
+    if(!btn) return;
+    ev.preventDefault();
+    const input = btn.parentElement.querySelector('input');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.classList.toggle('showing', show);
+    const label = show ? 'Hide password' : 'Show password';
+    btn.setAttribute('aria-label', label); btn.title = label;
+    input.focus();
+  });
+
   // API base: same-origin '/api' by default (works when this file is served by the
   // ticketin backend itself). Override for local dev by opening with ?api=http://localhost:4000/api
   const params = new URLSearchParams(location.search);
@@ -824,7 +846,7 @@
         <div class="display" style="font-size:16px; font-weight:700; margin-bottom:6px;">${mode==='login'?t('login_title'):t('register_title')}</div>
         <div class="small" style="margin-bottom:16px;">${mode==='login'?t('login_subtitle'):t('register_subtitle')}</div>
         <input type="text" id="auth-username" placeholder="${t('username_placeholder')}" style="margin-bottom:10px;" autocomplete="username">
-        <input type="password" id="auth-password" placeholder="${t('password_placeholder')}" style="margin-bottom:10px;" autocomplete="${mode==='login'?'current-password':'new-password'}">
+        <div class="pw-wrap" style="margin-bottom:10px;"><input type="password" id="auth-password" placeholder="${t('password_placeholder')}" autocomplete="${mode==='login'?'current-password':'new-password'}"><button type="button" class="pw-eye" aria-label="Show password" title="Show password"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
         <div id="auth-error" class="error-text"></div>
         <button class="btn btn-primary" data-action="do-auth" data-mode="${mode}">${mode==='login'?t('login_btn'):t('register_btn')}</button>
         <div class="link-toggle" data-action="toggle-auth-mode" data-mode="${mode==='login'?'register':'login'}">
@@ -1429,7 +1451,7 @@
         <label>${t('username_placeholder')}</label>
         <input type="text" id="new-user-username" placeholder="${t('username_placeholder')}">
         <label>${t('password_placeholder')}</label>
-        <input type="password" id="new-user-password" placeholder="${t('password_placeholder')}">
+        <div class="pw-wrap"><input type="password" id="new-user-password" placeholder="${t('password_placeholder')}" autocomplete="new-password"><button type="button" class="pw-eye" aria-label="Show password" title="Show password"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
         <label style="display:flex; align-items:center; gap:6px; margin-top:10px;">
           <input type="checkbox" id="new-user-admin" style="width:auto;"> ${t('make_admin_label')}
         </label>
