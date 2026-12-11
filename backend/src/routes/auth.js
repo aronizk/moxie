@@ -45,7 +45,11 @@ router.post('/login', async (req, res, next) => {
   try {
     const { username, password } = credentialsSchema.parse(req.body);
 
-    const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+    // Usernames are case-insensitive: "Moxie", "moxie" and "MOXIE" are the same account.
+    const result = await pool.query(
+      'SELECT * FROM users WHERE lower(username) = lower($1) ORDER BY created_at ASC LIMIT 1',
+      [username]
+    );
     const user = result.rows[0];
     if (!user) return res.status(401).json({ error: 'Invalid username or password' });
 

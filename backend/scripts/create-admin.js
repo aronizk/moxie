@@ -12,11 +12,11 @@ async function main() {
 
   const passwordHash = await bcrypt.hash(password, 12);
 
-  const existing = await pool.query('SELECT id FROM users WHERE username = $1', [username]);
+  const existing = await pool.query('SELECT id FROM users WHERE lower(username) = lower($1)', [username]);
   if (existing.rows.length) {
     await pool.query(
-      'UPDATE users SET password_hash = $1, is_admin = TRUE WHERE username = $2',
-      [passwordHash, username]
+      'UPDATE users SET password_hash = $1, is_admin = TRUE WHERE id = $2',
+      [passwordHash, existing.rows[0].id]
     );
     console.log(`Updated existing user "${username}" to admin.`);
   } else {
